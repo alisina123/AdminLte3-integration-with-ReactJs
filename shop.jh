@@ -1,0 +1,198 @@
+// Online Shop API - JHipster JDL
+// Multi-vendor marketplace with Sellers and Buyers
+
+// Entities
+
+entity Buyer {
+  firstName String required
+  lastName String required
+  email String required unique
+  phoneNumber String
+  dateOfBirth LocalDate
+  registrationDate Instant required
+  status UserStatus required
+}
+
+entity Seller {
+  firstName String required
+  lastName String required
+  email String required unique
+  phoneNumber String required
+  shopName String required
+  businessRegistration String
+  taxNumber String
+  registrationDate Instant required
+  status UserStatus required
+  rating Double min(0) max(5)
+  totalSales Integer
+}
+
+entity Address {
+  street String required
+  city String required
+  state String
+  zipCode String required
+  country String required
+  isDefault Boolean
+  addressType AddressType required
+}
+
+entity Product {
+  name String required
+  description TextBlob
+  sku String required unique
+  price BigDecimal required min(0)
+  discountPrice BigDecimal min(0)
+  stockQuantity Integer required min(0)
+  weight Double
+  isActive Boolean required
+  createdDate Instant required
+  lastModifiedDate Instant
+}
+
+entity Category {
+  name String required
+  description String
+  imageUrl String
+  isActive Boolean required
+}
+
+entity ProductImage {
+  imageUrl String required
+  altText String
+  isPrimary Boolean required
+  sortOrder Integer
+}
+
+entity Order {
+  orderNumber String required unique
+  orderDate Instant required
+  totalAmount BigDecimal required min(0)
+  discountAmount BigDecimal min(0)
+  taxAmount BigDecimal min(0)
+  shippingCost BigDecimal min(0)
+  finalAmount BigDecimal required min(0)
+  status OrderStatus required
+  paymentMethod PaymentMethod
+  shippingMethod ShippingMethod
+  trackingNumber String
+  notes TextBlob
+}
+
+entity OrderItem {
+  quantity Integer required min(1)
+  unitPrice BigDecimal required min(0)
+  discountPrice BigDecimal min(0)
+  totalPrice BigDecimal required min(0)
+}
+
+entity ShoppingCart {
+  createdDate Instant required
+  lastModifiedDate Instant
+}
+
+entity CartItem {
+  quantity Integer required min(1)
+  addedDate Instant required
+}
+
+entity Review {
+  rating Integer required min(1) max(5)
+  title String
+  comment TextBlob
+  reviewDate Instant required
+  isVerifiedPurchase Boolean
+  status ReviewStatus required
+}
+
+// Enumerations
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  BLOCKED
+}
+
+enum AddressType {
+  SHIPPING
+  BILLING
+  BOTH
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYPAL
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+}
+
+enum ShippingMethod {
+  STANDARD
+  EXPRESS
+  OVERNIGHT
+  PICKUP
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// One-to-One relationships
+relationship OneToOne {
+  Order{shippingAddress} to Address
+  Order{billingAddress} to Address
+}
+
+// One-to-Many relationships
+relationship OneToMany {
+  Buyer{address} to Address{buyer}
+  Buyer to Order{buyer}
+  Buyer to Review{buyer}
+  Buyer to ShoppingCart{buyer}
+  
+  Seller{address} to Address{seller}
+  Seller to Product{seller}
+  
+  Category to Product{category}
+  Category{subCategory} to Category{parent}
+  
+  Product to ProductImage{product}
+  Product to OrderItem{product}
+  Product to Review{product}
+  
+  Order to OrderItem{order}
+  
+  ShoppingCart to CartItem{cart}
+}
+
+// Many-to-One relationships
+relationship ManyToOne {
+  Order{seller} to Seller
+  CartItem{product} to Product
+}
+
+// Set pagination options
+paginate Product, Order, Buyer, Seller, Review with pagination
+
+// Use Data Transfer Objects (DTO)
+dto * with mapstruct
+
+// Set service options to all
+service all with serviceImpl
+
+// Filtering
+filter Product, Order, Buyer, Seller, Category
